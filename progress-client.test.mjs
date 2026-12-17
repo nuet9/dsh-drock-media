@@ -19,6 +19,10 @@ test('installed browser module renders scoped persistent results, playable video
  assert.equal(tail({sessionId:'s',turn:{turn:16},t:k=>k}),null);
  const active=flatten(dock({sessionId:'s',t:k=>k}));assert.equal(active.filter(n=>n.type==='article').length,1);assert.equal(active.find(n=>n.props?.className==='drmp-flow').props.role,'progressbar');assert.equal(active.some(n=>n.type==='progress'),false);assert(source.includes('2.4s linear infinite'));
  jobs[1].progress=42;const bar=flatten(dock({sessionId:'s',t:k=>k})).find(n=>n.type==='progress');assert.equal(bar.props.value,42);
- jobs[1].status='completed';assert.equal(dock({sessionId:'s',t:k=>k}),null);
+ jobs[1].status='failed';jobs[1].error='Invalid resolution';
+ assert.equal(dock({sessionId:'s',t:k=>k}),null);
+ const failure=flatten(tail({sessionId:'s',turn:{turn:15},t:k=>k}));
+ assert.deepEqual(failure.find(n=>n.props?.className==='drmp-error').children,['Invalid resolution']);
+ assert.equal(failure.some(n=>n.props?.role==='progressbar'||n.type==='progress'),false);
  for(const cleanup of cleanups)cleanup?.();
 });

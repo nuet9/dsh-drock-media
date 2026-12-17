@@ -1,9 +1,9 @@
 {
   "name": "@local/drock-media",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": false,
   "type": "module",
-  "description": "Harness sidebar image, Midjourney and video settings, conversational generation, progress and inline playback",
+  "description": "Configurable image, Midjourney and video APIs for DeepSeek Harness",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -12,21 +12,25 @@
   },
   "files": [
     "index.js",
-    "media.js",
+    "client.js",
     "catalog.js",
-    "wait.js",
+    "image-providers.js",
+    "image-adapters.js",
+    "media-adapters.js",
+    "media.js",
+    "six-views.js",
     "progress.js",
-    "video-route.js",
     "progress-client.js",
     "render.js",
-    "client.js",
-    "cordis.patch.yml",
-    "icon.svg",
+    "video-route.js",
+    "wait.js",
     "locale/en.json",
     "locale/zh.json",
+    "icon.svg",
+    "cordis.patch.yml",
     "README.md",
-    "LICENSE",
-    "INSTALL.md"
+    "INSTALL.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
@@ -49,7 +53,8 @@
     "zod"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.3"
   },
   "repository": {
     "type": "git",

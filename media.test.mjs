@@ -69,3 +69,36 @@ const expired=fixture({fetch:async()=>Response.json({error:{code:1610,message:'G
 await expired.media.jobs.put('expired-request-01',{requestId:'expired-request-01',sessionId:ctx.sessionId,kind:'image',status:'queued',taskId:'old_task',createdAt:new Date().toISOString(),files:[]});
 assert.equal((await expired.media.execute({action:'status',requestId:'expired-request-01'},ctx)).status,'expired');
 expired.services.fetch=async()=>{throw Error('expired task must not be automatically polled');};await expired.media.tick();await expired.media.close();
+
+const pollFailures = [
+ ['resolution-rejected', 200, {message:'the parameter resolution specified in the request is not valid for model doubao-seedance-2-0-fast in i2v; received: "1080p" Request id: fixture'}, 'failed'],
+ ['invalid-parameter-code', 200, {code:'InvalidParameterValue.Resolution', message:'unsupported value'}, 'failed'],
+ ['unprocessable-request', 422, {message:'Invalid input'}, 'failed'],
+ ['rate-limit', 429, {message:'Rate limited'}, 'refresh-error'],
+ ['upstream-unavailable', 503, {code:'InvalidParameter', message:'Temporary upstream outage'}, 'refresh-error'],
+ ['business-throttle', 200, {code:429, message:'Rate limited'}, 'refresh-error'],
+ ['network-timeout', null, null, 'refresh-error']
+];
+for (const [id, http, error, expected] of pollFailures) {
+ let queries = 0;
+ const fixtureJob = fixture({fetch:async (url, options) => {
+  assert.equal(options.method, 'GET');
+  queries++;
+  if (queries > 1) return Response.json({status:'running'});
+  if (http === null) throw Error('network timeout');
+  return Response.json({error}, {status:http});
+ }});
+ const requestId = 'poll-' + id;
+ await fixtureJob.media.jobs.put(requestId, {requestId, sessionId:ctx.sessionId, kind:'video', status:'processing', taskId:'original-task', createdAt:new Date().toISOString(), files:[]});
+ const job = await fixtureJob.media.execute({action:'status', requestId}, ctx);
+ assert.equal(job.status, expected, id);
+ assert.ok(job.error.includes(error?.message ?? 'network timeout'), id);
+ const reloaded = new Media(fixtureJob.domain, fixtureJob.services);
+ await reloaded.tick();
+ assert.equal(queries, expected === 'failed' ? 1 : 2, id);
+ const refreshed = await reloaded.execute({action:'refresh', requestId}, ctx);
+ assert.equal(refreshed.status, expected === 'failed' ? 'failed' : 'running', id);
+ if (expected === 'failed') assert.equal(queries, 1, id);
+ await reloaded.close();
+ await fixtureJob.media.close();
+}

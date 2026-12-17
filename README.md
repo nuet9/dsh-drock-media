@@ -1,45 +1,42 @@
-# Drock media for DeepSeek Harness
+# Drock Media · DeepSeek Harness 生图与视频插件
 
-Harness 侧栏的「生图 / 生视频」设置插件。保持普通对话模型，直接在聊天里调用公司图片、Midjourney、Seedance 和海螺 API。
+在侧栏配置接口，在普通对话中描述要生成的内容。生图、Midjourney 和视频可各自保存多套服务、密钥与默认模型。
 
-## 功能
+## 一句话安装或升级
 
-- 侧栏悬浮设置窗口：默认模型、质量、比例、视频时长及三组密钥。
-- 对话自动生成、同一任务续查、防重复提交及本机成果保存。
-- 图片/MJ/视频生成进度：阶段、耗时、官方百分比；无百分比时持续向右流动的蓝色渐变，黑底蓝点图标。完成后进度自动消失。
-- 对应对话轮次下展示单份图片或视频，视频支持分段播放、拖动、重新加载。
-- 中英界面、任务持久保存、关闭页面暂停界面轮询。
+在兼容的 Harness 普通对话中发送下面这句话，按提示确认插件安装。
 
-## 安装
+> 请用 Harness 官方插件管理器安装或升级 https://github.com/nuet9/dsh-drock-media/releases/download/v1.1.0/local-drock-media-1.1.0.tgz ，保留原有设置，加载后检查 drock_media 版本为 1.1.0，不要发起付费生成。
 
-下载 [最新 Release](https://github.com/nuet9/dsh-drock-media/releases/latest) 的 `local-drock-media-1.0.0.tgz`，在 Harness 插件管理中从本地安装该包，或在对话中明确要求安装下载的文件。安装成功后刷新客户端页面，打开侧栏「生图 / 生视频」填写自己的 API Key。
+[下载 v1.1.0 安装包](https://github.com/nuet9/dsh-drock-media/releases/download/v1.1.0/local-drock-media-1.1.0.tgz) · [校验值](https://github.com/nuet9/dsh-drock-media/releases/download/v1.1.0/SHA256SUMS.txt) · [安装与故障排查](INSTALL.md)
 
-不支持本地文件选择的客户端可使用 Release 安装包的完整 HTTPS 地址作为插件安装目标。请使用官方插件安装功能；不必手工编辑 profile 文件。
+需要 DeepSeek Harness `^0.3.0-rc.3`（0.3.0-rc.3 起的 0.3 系列）及兼容的 Node.js 22+ 运行环境。若管理器显示 `restart-required`，请完整退出再打开 Harness。新电脑需填写自己的服务商 Key。
 
-`zod` 4.4.3 随安装包捆绑，不引用作者电脑的路径；其余运行能力由 Harness 提供。支持 Node 22+；开发/验证使用 Harness 0.2.2-rc.1 系列的现有接口，其他版本需具有 tools、storageDomain、connection.fetch、credentials、attachments、slots 等服务。另一台实体电脑尚未实机验收，干净目录解包、依赖导入及协议/组件测试已验证。
+## 第一次使用
 
-完整安装与使用：[INSTALL.md](INSTALL.md)。
+1. 在侧栏底部打开「生图 / 生视频」，选择「通用生图 API」「通用 MJ API」或「通用视频 API」。
+2. 点「＋ 添加接口」，先填写服务商的 HTTPS API 地址，再在密码框中填 Key。点「识别并获取模型」，确认或手填模型 ID。无目录的服务也可直接填写。
+3. 点「保存并设为默认」。在普通对话中描述生成需求，例如“用默认图片接口生成一张横版海报”。只有实际生成会提交付费任务，费用和权限取决于服务商。
 
-## 使用
+## 支持的接口
 
-“用 image2.6 生成一张企鹅图”“参考这张图生成两个变体”“用 Seedance 做一段5秒视频”。新生成消耗官网积分；模型权限取决于 Key 的官网分组，模型出现在列表不代表分组已开放。MJ 单次一张，视频单次一个。
+| 类别 | 支持的协议 | 常用填写方式 |
+| --- | --- | --- |
+| 生图 | OpenAI Images、Chat Completions、Gemini 原生 | 根地址、`/v1`、`/v1beta` 或完整端点。可选标准 multipart、`image` 数组或 `file_list`。 |
+| MJ | Images、Chat Completions、MJ Proxy | 兼容网关填 `/v1`，MJ Proxy 可填 `/mj/submit/imagine`，模型填 `midjourney-v7` 等版本或 `default`。 |
+| 视频 | 视频 JSON、OpenAI Videos | `/v1/videos/generations` 配合 `/videos/tasks/{id}` 查询，或填 `/v1/videos` 使用原生 Videos 请求。 |
 
-已接入 GPT Image 2/2.5/2.6、Gemini Image、MJ v7/v8.1/v8.2、Seedance 2.0/fast、Hailuo 02/2.3。视频尺寸、时长和参考方式按模型限制校验。官网：https://ai.freeflyagain.xyz/modelSquare 。目录人工维护，不自动切换默认模型。
+自动识别依据是接口地址。地址无法区分协议时，可用「高级选项」明确选择。读取模型目录只验证可达性，无法保证模型有生成权限。自定义签名、非标准请求和轮询路径需要另行适配。
 
-## 数据和凭据
+## 任务和数据
 
-Key 存入 Harness 凭据服务，不回显、不随包分发。另一台电脑需要自行配置。默认设置、任务和媒体文件属于当前电脑；安装插件不会迁移原电脑历史。成果写到所属会话工作区的 `media-outputs`，保存失败时保留 Harness 附件副本。
+- 保持原聊天模型。未指定接口时按类别使用默认配置，指定接口则使用对应的已存 ID。失败不会切换到其他服务商。
+- 生成进度与预览出现在对话中。结果保存到当前会话工作区 `media-outputs`，另有 Harness 附件副本。关闭 Harness 期间暂停后台查询，临时下载链接可能过期。
+- 同一任务续查使用原 `requestId`。若提交结果未知，先查服务商记录，不要重复提交。已配置 Banana 3 时可使用 1 至 6 个方向的并行图片请求，每个方向独立计费。
+- 请只使用信任的网关。提示词和参考素材将发送到选定服务。凭据由 Harness 管理，更改地址需重新输入 Key。安装包不含作者凭据、历史任务或生成文件。
 
-图片凭据兼容 `DROCK_IMAGE_API_KEY`、用户主目录下 `.dsh/integrations/drock-image-api-key.txt` 和旧凭据引用；MJ 未单独设置时复用图片 Key；视频独立配置。推荐都使用插件设置面板。
+## 开发与许可
 
-请求不确定时不要重新生成以免重复扣费。工具内部每次等待最多50秒，继续等待使用同一 requestId；后台轮询在 Harness 运行时有效。不要把关闭软件后的任务下载当成有保证，官网临时结果会过期。
+仓库保留 `@local/drock-media` 包名与公开版 `drock-media` 插件 ID。运行 `pnpm install --frozen-lockfile --ignore-scripts` 后执行 `node --test *.test.mjs`。发行包捆绑 zod 4.4.3，无安装脚本。
 
-## 开发与回退
-
-源码不含密钥、历史成图、用户会话、诊断文件。`pnpm install --ignore-scripts` 后运行 `node --test *.test.mjs`。发布包只包含运行文件、图标/语言资源、说明、许可证及捆绑依赖，无安装脚本。
-
-在插件管理中禁用或卸载 `@local/drock-media` 可回退。不会删除已经保存的图片和视频；不要把包含自己凭据和会话数据的 Harness profile 目录上传到仓库。
-
-MIT License。捆绑 zod 保留原 MIT 许可证。
-
-[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
+[MIT 许可证](LICENSE)

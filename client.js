@@ -3,17 +3,41 @@ window.__ModuleLoader__.load({
   id: '@local/drock-media',
   factory(require) {
     const React = require('react'), h = React.createElement, ns = 'drock-media';
-    const fields = ['imageModel', 'imageQuality', 'imageSize', 'mjModel', 'videoModel', 'videoSeconds', 'videoSize'];
+    const fields = ['imageQuality', 'imageSize', 'mjProvider', 'videoProvider', 'videoSeconds', 'videoSize'];
     const kinds = ['image', 'mj', 'video'];
     const dict = {
       zh: {
         title:'生图 / 生视频', close:'关闭', intro:'保持普通聊天模型，描述需求后会自动选择对应的生图 / 生视频工具。生成请求会消耗积分。',
-        official:'官网模型广场 ↗', settings:'默认模型与参数', credentials:'接口凭据', jobs:'最近任务', image:'图片', mj:'MJ 图片', video:'视频',
+        settings:'默认生成参数', jobs:'最近任务', image:'图片', mj:'MJ 图片', video:'视频',
+        mjProviders:'通用 MJ API', videoProviders:'通用视频 API', mjDefaultLabel:'MJ 默认接口', videoDefaultLabel:'视频默认接口',
+        mjProxy:'MJ Proxy', videos:'OpenAI Videos', videoJson:'视频 JSON', mjSecret:'mj-api-secret', mediaAdvanced:'高级选项 · 协议与认证',
+        mjHint:'支持 Images、Chat 和 MJ Proxy。填 /mj/submit/imagine 可识别 MJ Proxy，模型可填 midjourney-v7 或 default。',
+        videoHint:'根地址默认使用 /videos/generations。使用 OpenAI Videos 时请填 /v1/videos 或在高级选项中指定。',
+        mediaAddress:'可填 HTTPS 根地址、含版本号的地址或完整提交端点。Key 只填在密码框。',
+        providers:'通用生图 API', providerDefault:'图片默认接口', addProvider:'＋ 添加接口', editProvider:'编辑接口', newProvider:'添加接口',
+        switchHint:'选中接口后可编辑地址和模型。切换默认接口后，请点下方的「保存默认设置」。',
+        legacy:'请重新打开 Harness 加载新版媒体接口。', missingProvider:'接口不存在，请选择其他接口。',
+        name:'接口名称（选填）', nameHint:'留空时使用模型 ID', baseUrl:'接口地址（HTTPS）', addressHint:'可填根地址、/v1、/v1beta 或完整端点。Key 只填在密码框。',
+        protocol:'接口协议', automatic:'自动识别', openai:'OpenAI Images', chat:'OpenAI Chat', gemini:'Gemini 原生',
+        autoHint:'按地址识别协议。普通根地址默认 OpenAI Images，特殊网关可在高级选项指定格式。',
+        advanced:'高级选项 · 协议、认证与分辨率', auth:'认证方式', authAuto:'自动（Gemini 用 x-goog-api-key，其余用 Bearer）', resolution:'分辨率（Gemini 与 image 数组）',
+        format:'Images 请求格式', standard:'标准 · multipart 编辑', file_list:'JSON · file_list', imageArray:'JSON · image 数组',
+        saveActive:'保存并设为默认', activated:'默认接口已更新', selectedApi:'当前生效', pendingApi:'尚未保存切换',
+        originalKey:'管理历史任务的密钥', sharedNote:'以下密钥已与当前接口分开保留。移除后，历史任务和使用原图片密钥的 MJ 可能无法继续查询。',
+        deleteShared:'确认删除此接口和草稿？原始 Key 将保留给历史任务。', pinnedModel:'地址中已指定模型。要切换模型，请改填不含模型 ID 的 API 根地址。',
+        useDetected:'唯一的候选模型已填入，请确认后保存。', editFirst:'请先保存或收起上方的接口编辑区。',
+        key:'API Key', enterKey:'必填', retainKey:'留空保留原 Key', replaceKey:'地址已更改，须重新输入 Key',
+        modelId:'模型 ID', discover:'识别并获取模型', pickModel:'从列表选择模型', selectModel:'请选择模型', found:'目录模型数', truncated:'仅显示部分模型，可手填 ID',
+        discoverHint:'仅向此地址读取模型目录，不会提交生成任务。', manualHint:'服务商不提供目录时可手填模型 ID。',
+        needAddress:'请填写 HTTPS 接口地址。', needModel:'请选择或手动输入模型 ID。',
+        imageHint:'质量和尺寸按接口支持的参数发送。Chat 和 Gemini 每次一张。',
+        saveProvider:'保存接口', savedProvider:'接口已保存。', addedProvider:'新接口已保存，默认接口未变。',
+        closeEditor:'收起编辑区', deleteProvider:'删除接口', deletedProvider:'接口已删除。', switchBeforeDelete:'删除前，请先选择其他默认接口并保存默认设置。',
+        routeWarning:'删除接口或更改地址、协议、认证方式，可能暂停该接口未完成任务的查询。', confirmDelete:'确认删除接口', deleteAsk:'删除以下接口、已保存的 Key 和该接口的未保存修改？', discardProviderAsk:'此接口有未保存的修改或 Key。要放弃这些内容吗？其他草稿不受影响。', discardProvider:'放弃接口草稿',
+        qualityAuto:'auto · 自动', qualityLow:'low · 低', qualityMedium:'medium · 中', qualityHigh:'high · 高',
         model:'默认模型', quality:'图片质量', imageSize:'图片尺寸', videoSize:'视频尺寸 / 清晰度', seconds:'视频时长（秒）',
-        defaults:'留空使用 Host 默认', modelDefault:'使用 Host 默认模型', unavailable:'当前模型不在目录中', noModels:'Host 尚未提供此类模型',
-        untested:'目录与备注由 Host 提供；未标明实测通过的模型均未确认可用。', limits:'时长和尺寸取决于所选模型。Hailuo 使用 6 / 10 秒，不支持 5 秒，1080P 仅支持 6 秒；尺寸可填 720P 等清晰度或 1280x720 等宽高，请以官网模型说明为准。',
-        newKey:'输入新 Key（不读取原密钥）', configured:'已配置', unconfigured:'未配置', source:'来源', unknown:'未知', saveKey:'保存 Key', removeKey:'移除 Key',
-        removeConfirm:'确认移除此组已保存的 Key？环境变量或其他来源仍可能生效。', confirmRemove:'确认移除', check:'检查接口（只读）', checkHint:'检查只读取接口，不生成、不扣费。', reachable:'接口可达', unreachable:'接口不可达', unchecked:'未验证可达性', models:'接口返回的模型',
+        defaults:'留空使用默认值', limits:'时长和画幅按视频服务要求填写。海螺支持 6 或 10 秒，1080P 仅支持 6 秒。',
+        configured:'已配置', unconfigured:'未配置', removeKey:'移除已保存的 Key', removeConfirm:'移除所选接口的 Key？相关任务可能无法继续查询。原接口的环境变量或备用凭据仍可能生效。', confirmRemove:'确认移除',
         save:'保存默认设置', saved:'默认设置已保存', keySaved:'Key 已保存，输入内容已清除', keyRemoved:'已移除保存的 Key', loading:'读取中…', working:'处理中…',
         reload:'重新读取', reloadHint:'如遇版本冲突，重新读取后再修改；本地草稿会被替换。', error:'操作失败', failed:'RPC 请求失败', invalid:'Host 返回了无效数据',
         conflict:'保存未完成。若提示 revision / 版本冲突，请先重新读取最新设置再修改。', dirty:'有未保存修改', discardAsk:'存在未保存的设置或 Key 输入。要放弃这些内容吗？', discardClose:'放弃并关闭', discardReload:'放弃并重新读取', cancel:'继续编辑',
@@ -23,12 +47,36 @@ window.__ModuleLoader__.load({
       },
       en: {
         title:'Images / Videos', close:'Close', intro:'Keep your usual chat model. Describe what you need and the corresponding image or video tool will be selected automatically. Generation requests consume credits.',
-        official:'Official model catalog ↗', settings:'Default models and parameters', credentials:'API credentials', jobs:'Recent jobs', image:'Image', mj:'MJ image', video:'Video',
+        settings:'Generation defaults',jobs:'Recent jobs',image:'Image',mj:'MJ image',video:'Video',
+        mjProviders:'MJ APIs',videoProviders:'Video APIs',mjDefaultLabel:'Default MJ API',videoDefaultLabel:'Default video API',
+        mjProxy:'MJ Proxy',videos:'OpenAI Videos',videoJson:'Video JSON',mjSecret:'mj-api-secret',mediaAdvanced:'Advanced · Protocol and authentication',
+        mjHint:'Supports Images, Chat and MJ Proxy. Use /mj/submit/imagine for MJ Proxy with midjourney-v7 or default.',
+        videoHint:'Root URLs use /videos/generations by default. For OpenAI Videos enter /v1/videos or select the protocol in Advanced.',
+        mediaAddress:'Use an HTTPS root, versioned URL or full submission endpoint. Enter the key only in the password field.',
+        providers:'Image APIs', providerDefault:'Default image API', addProvider:'＋ Add API', editProvider:'Edit API', newProvider:'Add API',
+        switchHint:'Select an API to edit its URL and model. Click Save defaults below to apply a switch.',
+        legacy:'Reopen Harness to load the updated media settings.', missingProvider:'API unavailable. Choose a different API.',
+        name:'API name (optional)', nameHint:'Defaults to the model ID', baseUrl:'API URL (HTTPS)', addressHint:'Enter a root URL, /v1, /v1beta or full endpoint. Use the password field for your key.',
+        protocol:'Protocol', automatic:'Auto-detect', openai:'OpenAI Images', chat:'OpenAI Chat', gemini:'Native Gemini',
+        autoHint:'The URL determines the protocol. Bare domains default to OpenAI Images. Override unusual formats in Advanced.',
+        advanced:'Advanced · Protocol, authentication and resolution', auth:'Authentication', authAuto:'Auto (x-goog-api-key for Gemini, Bearer otherwise)', resolution:'Resolution (Gemini and image array)',
+        format:'Images request format', standard:'Standard · multipart edits', file_list:'JSON · file_list', imageArray:'JSON · image array',
+        saveActive:'Save and set as default', activated:'Default API updated', selectedApi:'Active', pendingApi:'Unsaved switch',
+        originalKey:'Manage retained keys',sharedNote:'These keys are separate from the current APIs. Removing a key can interrupt older jobs and MJ fallback.',
+        deleteShared:'Delete this API and draft? The shared key stays available to older jobs and MJ.', pinnedModel:'The URL specifies a model. Use a base URL without a model ID to change it.',
+        useDetected:'Filled the only likely model. Review it before saving.', editFirst:'Save or close the API editor first.',
+        key:'API key', enterKey:'Required', retainKey:'Leave blank to keep the current key', replaceKey:'URL changed. Re-enter the key.',
+        modelId:'Model ID', discover:'Detect and fetch models', pickModel:'Choose from list', selectModel:'Select model', found:'Models returned', truncated:'Partial list, manual entry supported',
+        discoverHint:'Only reads this API’s model catalog. No generation request will be made.', manualHint:'You can type the model ID without a list.',
+        needAddress:'Enter an HTTPS API URL.', needModel:'Type a model ID or choose one from the list.',
+        imageHint:'Quality and size depend on API support. Chat and Gemini generate one image at a time.',
+        saveProvider:'Save API', savedProvider:'API saved.', addedProvider:'API added. Your default is unchanged.',
+        closeEditor:'Close editor', deleteProvider:'Delete API', deletedProvider:'API deleted.', switchBeforeDelete:'Choose a different default API and save defaults before deleting this one.',
+        routeWarning:'Removing the API or changing its URL, protocol or authentication may pause polling for its unfinished jobs.', confirmDelete:'Confirm deletion', deleteAsk:'Delete the following API, its saved key and its unsaved changes?', discardProviderAsk:'Discard unsaved edits or key for this API? Other drafts will be kept.', discardProvider:'Discard API draft',
+        qualityAuto:'auto', qualityLow:'low', qualityMedium:'medium', qualityHigh:'high',
         model:'Default model', quality:'Image quality', imageSize:'Image size', videoSize:'Video size / resolution', seconds:'Video duration (seconds)',
-        defaults:'Leave blank for Host default', modelDefault:'Use Host default model', unavailable:'Current model is missing from the catalog', noModels:'Host has not supplied models for this category',
-        untested:'Catalog and notes come from Host. Models without an explicit successful test note have not been confirmed to work.', limits:'Duration and size depend on the model. Hailuo uses 6 / 10 seconds, does not support 5 seconds, and supports only 6 seconds at 1080P. Enter a resolution such as 720P or dimensions such as 1280x720; consult the official documentation.',
-        newKey:'New Key (existing secrets are never read)', configured:'Configured', unconfigured:'Not configured', source:'Source', unknown:'Unknown', saveKey:'Save Key', removeKey:'Remove Key',
-        removeConfirm:'Remove the saved Key for this category? Environment variables or other sources may still apply.', confirmRemove:'Confirm removal', check:'Check API (read only)', checkHint:'Checks only read the API; they do not generate or consume credits.', reachable:'API reachable', unreachable:'API unreachable', unchecked:'Reachability not verified', models:'Models returned by API',
+        defaults:'Leave blank for default',limits:'Use the duration and size supported by the video service. Hailuo supports 6 or 10 seconds, only 6 at 1080P.',
+        configured:'Configured',unconfigured:'Not configured',removeKey:'Remove saved key',removeConfirm:'Remove the saved key? Related jobs may be interrupted. Environment or fallback keys may still apply.',confirmRemove:'Confirm removal',
         save:'Save defaults', saved:'Default settings saved', keySaved:'Key saved and input cleared', keyRemoved:'Saved Key removed', loading:'Loading…', working:'Working…',
         reload:'Reload', reloadHint:'For revision conflicts, reload before editing again; local drafts will be replaced.', error:'Operation failed', failed:'RPC request failed', invalid:'Host returned invalid data',
         conflict:'Save did not complete. If the error indicates a revision conflict, reload the latest settings and edit again.', dirty:'Unsaved changes', discardAsk:'There are unsaved settings or Key inputs. Discard them?', discardClose:'Discard and close', discardReload:'Discard and reload', cancel:'Keep editing',
@@ -38,8 +86,30 @@ window.__ModuleLoader__.load({
       }
     };
     const css = '.drm-launch{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:5px;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-primary);cursor:pointer}.drm-launch:hover,.drm-launch[aria-expanded=true]{background:var(--dsw-alias-bg-layer-2)}.drm-launch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary)}'+
-'.drm{position:fixed;inset:auto;left:50%;top:6vh;transform:translateX(-50%);margin:0;z-index:1200;box-shadow:0 18px 60px #0006;box-sizing:border-box;width:min(880px,calc(100vw - 24px));max-height:88vh;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px}.drm::backdrop{background:transparent}.drm header{cursor:move;touch-action:none;user-select:none}.drm header button{cursor:pointer}.drm *{box-sizing:border-box}.drm header,.drm footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px}.drm header{border-bottom:1px solid var(--dsw-alias-border-l1)}.drm h2{font-size:16px;margin:0}.drm h3{font-size:14px;margin:0 0 12px}.drm p{margin:6px 0;line-height:1.6}.drm-body{padding:14px 18px;max-height:calc(88vh - 140px);overflow:auto}.drm section{margin:16px 0;padding:14px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px}.drm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.drm label{display:flex;flex-direction:column;gap:5px}.drm input,.drm select{font:inherit;color:inherit;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:6px;padding:8px;width:100%;min-width:0}.drm button{font:inherit;color:inherit;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);border-radius:6px;padding:6px 10px;cursor:pointer}.drm button:disabled{opacity:.5;cursor:default}.drm :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.drm a{color:var(--dsw-alias-brand-primary)}.drm-note{color:var(--dsw-alias-label-secondary);font-size:12px;overflow-wrap:anywhere}.drm-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}.drm-error{color:var(--dsw-alias-state-error-primary);white-space:pre-wrap;overflow-wrap:anywhere}.drm-success{color:var(--dsw-alias-state-success-primary)}.drm-warning{color:var(--dsw-alias-state-warn-primary)}.drm-job{padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;margin-top:8px}';
-    const clean = settings => Object.fromEntries(fields.map(key => [key, settings?.[key] ?? '']));
+'.drm{position:fixed;inset:auto;left:50%;top:6vh;transform:translateX(-50%);margin:0;z-index:1200;box-shadow:0 18px 60px color-mix(in srgb,var(--dsw-alias-label-primary) 14%,transparent);box-sizing:border-box;width:min(880px,calc(100vw - 24px));max-height:88vh;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px}.drm::backdrop{background:transparent}.drm header{cursor:move;touch-action:none;user-select:none}.drm header button{cursor:pointer}.drm *{box-sizing:border-box}.drm header,.drm footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px}.drm header{border-bottom:1px solid var(--dsw-alias-border-l1)}.drm h2{font-size:16px;margin:0}.drm h3{font-size:14px;margin:0 0 12px}.drm p{margin:6px 0;line-height:1.6}.drm-body{padding:14px 18px;max-height:calc(88vh - 140px);overflow:auto}.drm section{margin:16px 0;padding:14px;border:1px solid var(--dsw-alias-border-l1);border-radius:9px}.drm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.drm label{display:flex;flex-direction:column;gap:5px}.drm input,.drm select{font:inherit;color:inherit;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:6px;padding:8px;width:100%;min-width:0}.drm button{font:inherit;color:inherit;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);border-radius:6px;padding:6px 10px;cursor:pointer}.drm button:disabled{opacity:.5;cursor:default}.drm :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.drm a{color:var(--dsw-alias-brand-primary)}.drm-note{color:var(--dsw-alias-label-secondary);font-size:12px;overflow-wrap:anywhere}.drm-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0}.drm-error{color:var(--dsw-alias-state-error-primary);white-space:pre-wrap;overflow-wrap:anywhere}.drm-success{color:var(--dsw-alias-state-success-primary)}.drm-warning{color:var(--dsw-alias-state-warn-primary)}.drm-job{padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;margin-top:8px}';
+    const panelCss = '.drm[open]{display:flex;flex-direction:column}.drm .drm-body{min-height:90px;max-height:none}.drm header,.drm footer,.drm-feedback{flex:none}'+
+      '.drm-feedback{padding:0 18px;max-height:24vh;overflow:auto}.drm-feedback progress{display:block;width:100%;height:4px;accent-color:var(--dsw-alias-brand-primary)}'+
+      '.drm .drm-controls{padding:0;border:none;margin:0;min-width:0}.drm .drm-provider-row{align-items:flex-end}.drm-provider-row>label{flex:1 1 220px;min-width:0}'+
+      '.drm .drm-accent{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-base);font-weight:600;min-height:36px}'+
+      '.drm .drm-danger{color:var(--dsw-alias-state-error-primary)}.drm .drm-provider{overflow-wrap:anywhere}.drm .drm-provider h3{margin-bottom:6px}'+
+      '.drm-editor{margin-top:12px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l1)}.drm-editor summary{cursor:pointer;padding:8px 0}.drm-editor .drm-grid{margin:6px 0}'+
+      '.drm .drm-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.drm .drm-grid>*{min-width:0}.drm .drm-provider-row button{min-height:36px}';
+    const clean = value => {
+      const draft = Object.fromEntries(fields.map(key => [key, value?.settings?.[key] ?? '']));
+      if (Array.isArray(value?.imageProviders)) draft.imageProvider = value.settings.imageProvider || 'drock';
+      return draft;
+    };
+    const endpointModel = url => {
+      const match=url?.trim().match(/\/models\/([^/?#]+):generateContent\/*$/i);
+      try { return match ? decodeURIComponent(match[1]) : ''; } catch { return ''; }
+    };
+    const providerDraft = (item,kind) => ({kind,
+      id:item?.id, name:item?.name ?? '', baseUrl:item?.baseUrl ?? '', model:item?.model ?? '',
+      format:item?.format ?? 'auto', protocol:item?.protocol ?? 'auto', auth:item?.auth ?? 'auto', resolution:item?.resolution ?? 'auto', key:''
+    });
+    // Only carry locally changed defaults across our own successful provider transaction.
+    const rebase = (base, draft, next) => Object.fromEntries(Object.entries(next).map(([key,value]) =>
+      [key, draft[key] === base[key] ? value : draft[key]]));
     return {
       inject:['slots','connection','locale'],
       apply(ctx) {
@@ -62,27 +132,46 @@ window.__ModuleLoader__.load({
         }
         function Launcher({t}) {
           const open = React.useSyncExternalStore(subscribe, () => visible);
-          return h(React.Fragment,null,h('style',null,css),h('button',{type:'button',className:'drm-launch',title:t('title'),'aria-label':t('title'),'aria-haspopup':'dialog','aria-expanded':open,onClick:()=>setOpen(true)},h(Icon)));
+          return h(React.Fragment,null,h('style',null,css+".drm-launch{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;padding:0;margin:0;border:0;border-radius:7px;line-height:0;vertical-align:middle;overflow:hidden;outline:none;box-shadow:none;background:transparent;color:var(--dsw-alias-label-primary);cursor:pointer}.drm-launch>svg,.drm-launch>img{display:block;flex:none;width:18px;height:18px;max-width:18px;max-height:18px;object-fit:contain}.drm-launch:hover,.drm-launch[aria-expanded=true],.drm-launch[aria-pressed=true]{background:var(--dsw-alias-bg-layer-2)}.drm-launch:focus,.drm-launch:focus:not(:focus-visible){outline:none;box-shadow:none}.drm-launch:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--dsw-alias-brand-primary)}"),h('button',{type:'button',className:'drm-launch',title:t('title'),'aria-label':t('title'),'aria-haspopup':'dialog','aria-expanded':open,onClick:()=>setOpen(true)},h(Icon)));
         }
         function Panel({t}) {
           const open = React.useSyncExternalStore(subscribe, () => visible);
           const dialog = React.useRef(null), returnFocus = React.useRef(null), confirmRef = React.useRef(null), inFlight = React.useRef(false);
           const [data,setData] = React.useState(null), [draft,setDraft] = React.useState(clean(null)), [base,setBase] = React.useState(clean(null));
-          const [keys,setKeys] = React.useState({image:'',mj:'',video:''}), [checks,setChecks] = React.useState({});
           const [busy,setBusy] = React.useState(false), [error,setError] = React.useState(''), [message,setMessage] = React.useState('');
           const [confirm,setConfirm] = React.useState(null), [remove,setRemove] = React.useState(null);
+          const [editor,setEditor] = React.useState(null), [discovery,setDiscovery] = React.useState(null);
+          const [keyCleared,setKeyCleared] = React.useState(false);
+          const hasProviders = data?.universalMedia===true && kinds.every(k=>Array.isArray(data[k+'Providers']));
+          const group=editor?.kind??'image', activeField=group+'Provider';
+          const providers=hasProviders?data[group+'Providers']:[],original=providers.find(p=>p.id===editor?.id);
+          const pinned=group==='image'?endpointModel(editor?.baseUrl):'';
+          const retained=hasProviders?kinds.filter(k=>data.credentials[k]?.configured && !data[k+'Providers'].some(p=>p.sharedKey)):[];
           const dirtySettings = JSON.stringify(draft) !== JSON.stringify(base);
-          const dirty = dirtySettings || kinds.some(kind => keys[kind].length > 0);
-          const adopt = value => {
+          const dirtyEditor = editor && JSON.stringify(editor) !== JSON.stringify(providerDraft(original,group));
+          const dirty = dirtySettings || dirtyEditor;
+          const changedAddress = original && editor.baseUrl.trim().replace(/\/+$/, '') !== original.baseUrl;
+          const blockedDelete = original && original.id === base[activeField];
+          const validate = value => {
             if (!value?.settings || !Array.isArray(value.catalog) || !Array.isArray(value.jobs) || !value.credentials) throw new Error(t('invalid'));
-            setData(value); setDraft(clean(value.settings)); setBase(clean(value.settings));
+          };
+          const adopt = (value, keepDefaults = false) => {
+            validate(value);
+            const next = clean(value);
+            setData(value); setBase(next); setDraft(keepDefaults ? rebase(base,draft,next) : next);
+          };
+          const showEditor = next => {
+            setRemove(null); setEditor(next); setKeyCleared(false); setDiscovery(null); setMessage(''); setError('');
           };
           async function work(fn) {
             if (inFlight.current) return;
             inFlight.current = true; setBusy(true); setError(''); setMessage('');
             try { await fn(); } catch (e) { setError(e?.message || String(e)); } finally { inFlight.current = false; setBusy(false); }
           }
-          const load = () => work(async () => { adopt(await rpc({action:'get'},t)); setKeys({image:'',mj:'',video:''}); setChecks({}); setRemove(null); });
+          const load = () => work(async () => {
+            adopt(await rpc({action:'get'},t));
+            showEditor(null);
+          });
           React.useEffect(() => {
             const el = dialog.current;
             if (open) { returnFocus.current = document.activeElement; if (!el.open) el.show(); load(); }
@@ -111,67 +200,180 @@ window.__ModuleLoader__.load({
           };
           const endDrag = () => {drag.current=null;};
           React.useEffect(()=>{if(!open)return;const fit=()=>{const el=dialog.current,r=el.getBoundingClientRect();Object.assign(el.style,{left:Math.max(8,Math.min(innerWidth-r.width-8,r.left))+'px',top:Math.max(8,Math.min(innerHeight-r.height-8,r.top))+'px',transform:'none'});};window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit);},[open]);
-          const finishClose = () => { setConfirm(null); setKeys({image:'',mj:'',video:''}); setRemove(null); setError(''); setMessage(''); setOpen(false); };
-          const request = action => { if (busy) return; if (dirty) setConfirm(action); else if (action === 'close') finishClose(); else load(); };
-          const change = (key,value) => { setDraft(previous=>({...previous,[key]:value})); setMessage(''); };
+          const finishClose = () => {
+            setConfirm(null); showEditor(null);
+            setData(null); setDraft(clean(null)); setBase(clean(null)); setOpen(false);
+          };
+          const request = action => {
+            if (busy) return;
+            if (confirm) { setConfirm(null); return; }
+            if (dirty) setConfirm({action}); else if (action === 'close') finishClose(); else load();
+          };
+          const change = (key,value) => { setDraft(previous=>({...previous,[key]:value})); setMessage(''); setError(''); };
+          const switchEditor = next => {
+            if (dirtyEditor) setConfirm({action:'switch',next}); else showEditor(next);
+          };
+          const editField = (field,value) => {
+            if (['baseUrl','protocol','key','auth'].includes(field)) setDiscovery(null);
+            // A newly typed key also belongs to the address it was entered for.
+            if(field === 'baseUrl' && editor.key) setKeyCleared(true);
+            if(field === 'key') setKeyCleared(false);
+            setEditor(previous=>{
+              const next={...previous,[field]:value};
+              if(field==='baseUrl'){
+                Object.assign(next,{key:'',protocol:'auto',auth:'auto',format:'auto',model:'',resolution:'auto'});
+                next.model=group==='image'?endpointModel(value):'';
+              }
+              if(field==='protocol')next.format='auto';
+              return next;
+            });
+            setMessage(''); setError('');
+          };
+          const submitProvider = (action,makeDefault=false) => work(async () => {
+            const {id,protocol,auth,resolution,format} = editor;
+            const baseUrl = editor.baseUrl.trim(), key = editor.key.trim();
+            const provider = {id,baseUrl,protocol,auth,resolution,format};
+            if (!/^https:\/\//i.test(baseUrl)) throw new Error(t('needAddress'));
+            if (!key && changedAddress) throw new Error(t('replaceKey'));
+            if (!key && !original?.configured) throw new Error(t('requiredKey'));
+            const payload = {action,kind:group,provider,...(key ? {key} : {})};
+            if (action === 'provider-discover') {
+              setDiscovery(null);
+              const result = await rpc(payload,t);
+              if (!Array.isArray(result?.models) || !result.models.every(m=>typeof m === 'string')) throw new Error(t('invalid'));
+              setDiscovery(result);
+              const pick=result.model || result.suggestedModel;
+              if (pick && !editor.model.trim()) editField('model',pick);
+              return;
+            }
+            provider.name = editor.name.trim(); provider.model = pinned || editor.model.trim();
+            if (!provider.model) throw new Error(t('needModel'));
+            const result = await rpc({...payload,makeDefault,revision:data.settings.revision},t);
+            adopt(result,true);
+            const updated=result[group+'Providers'].find(p=>p.id===id) || result[group+'Providers'].find(p=>!providers.some(old=>old.id===p.id));
+            if(makeDefault || (id && draft[activeField]===id && updated?.id!==id)){
+              setDraft(prev=>({...prev,[activeField]:makeDefault ? result.settings[activeField] : updated?.id ?? result.settings[activeField]}));
+            }
+            showEditor(null);
+            setMessage(makeDefault ? t('activated')+' · '+result[group+'Default'].model : t(id ? 'savedProvider' : 'addedProvider'));
+          });
+          const acceptConfirm = () => {
+            setConfirm(null);
+            if (confirm.action === 'switch') showEditor(confirm.next);
+            else if (confirm.action === 'delete') work(async () => {
+              if (!original || blockedDelete) throw new Error(t('switchBeforeDelete'));
+              adopt(await rpc({action:'provider-delete',kind:group,revision:data.settings.revision,providerId:original.id},t),true);
+              if (draft[activeField]===original.id) setDraft(prev=>({...prev,[activeField]:base[activeField]}));
+              showEditor(null); setMessage(t('deletedProvider'));
+            });
+            else if (confirm.action === 'close') finishClose();
+            else load();
+          };
           const save = () => work(async () => {
+            if(!hasProviders)throw Error(t('legacy'));
+            if(dirtyEditor)throw Error(t('editFirst'));
             const seconds = draft.videoSeconds;
             if (seconds !== '' && (!Number.isSafeInteger(Number(seconds)) || Number(seconds) <= 0)) throw new Error(t('invalidSeconds'));
             try { adopt(await rpc({action:'save',revision:data.settings.revision,settings:{...draft,videoSeconds:seconds === '' ? '' : Number(seconds)}},t)); }
             catch (e) { throw new Error((e?.message || String(e)) + '\n' + t('conflict')); }
             setMessage(t('saved'));
           });
-          const credential = (kind, action) => work(async () => {
-            if (action === 'credential' && !keys[kind].trim()) throw new Error(t('requiredKey'));
-            const value = await rpc(action === 'credential' ? {action,kind,key:keys[kind].trim()} : {action,kind},t);
-            if (!value?.settings || !Array.isArray(value.catalog) || !Array.isArray(value.jobs) || !value.credentials) throw new Error(t('invalid'));
-            // Keep drafts and their original revision so a concurrent settings change cannot be overwritten.
-            if (dirtySettings) { setData(previous=>({...value,settings:previous.settings})); }
-            else adopt(value);
-            setKeys(previous=>({...previous,[kind]:''})); setChecks(previous=>({...previous,[kind]:null})); setRemove(null);
-            setMessage(t(action === 'credential' ? 'keySaved' : 'keyRemoved'));
+          const removeCredential = (kind,providerId) => work(async()=>{
+            const result=await rpc({action:'credential-remove',kind,providerId,revision:data.settings.revision},t);
+            adopt(result,true);setRemove(null);setDiscovery(null);setMessage(t('keyRemoved'));
           });
-          const model = kind => {
-            const field = kind === 'image' ? 'imageModel' : kind === 'mj' ? 'mjModel' : 'videoModel';
-            const catalog = data.catalog.filter(item=>item.kind===kind), current = catalog.find(item=>item.id===draft[field]);
-            return h('div',{key:kind},h('label',null,t(kind)+' · '+t('model'),h('select',{value:draft[field],disabled:busy,onChange:event=>change(field,event.target.value)},
-              h('option',{value:''},t('modelDefault')),
-              draft[field] && !current && h('option',{value:draft[field]},draft[field]+' · '+t('unavailable')),
-              ...catalog.map(item=>h('option',{key:item.id,value:item.id},item.label || item.id)))),
-              h('p',{className:'drm-note'},current?.note || (!catalog.length ? t('noModels') : '')));
+          const removeControl = (kind,providerId) => {
+            const id=providerId||kind;
+            return remove===id ? h('div',{className:'drm-confirm'},h('p',null,t('removeConfirm')),
+              h('button',{type:'button',disabled:busy,onClick:()=>removeCredential(kind,providerId)},t('confirmRemove')),
+              h('button',{type:'button',disabled:busy,onClick:()=>setRemove(null)},t('cancel'))) :
+              h('button',{type:'button',className:'drm-danger',disabled:busy||!!dirtyEditor,onClick:()=>setRemove(id)},t('removeKey'));
+          };
+          const protocolLabel = value => ['openai','chat','gemini','mjProxy','videos','videoJson'].includes(value) ? t(value) : t('automatic');
+          const apiLabel = api => [protocolLabel(api.resolvedProtocol),api.resolvedProtocol==='openai' && t(api.resolvedFormat==='image'?'imageArray':api.resolvedFormat),t(api.configured?'configured':'unconfigured')].filter(Boolean).join(' · ');
+          const providerInput = (field,label,placeholder,type='text') => h('label',null,t(label),h('input',{
+            type, readOnly:field==='model' && !!pinned, value:field==='model' && pinned ? pinned : editor[field], placeholder, disabled:busy, spellCheck:false, autoComplete:type === 'password' ? 'new-password' : 'off',
+            onChange:event=>editField(field,event.target.value)
+          }));
+          const providerChoice = (field,options) => h('label',null,t(field),
+            h('select',{value:editor[field],disabled:busy,onChange:event=>editField(field,event.target.value)},
+              ...options.map(([value,title])=>h('option',{key:value,value},title))));
+          const editorForm = () => h('div',{className:'drm-editor',key:editor.id || 'add'},
+            h('h3',null,t(original?'editProvider':'newProvider')),
+            h('div',{className:'drm-grid drm-pair'},providerInput('baseUrl','baseUrl','https://api.example.com/v1','url'),
+              providerInput('key','key',t(changedAddress?'replaceKey':original?.configured?'retainKey':'enterKey'),'password')),
+            h('p',{className:'drm-note'},t(group==='image'?'addressHint':'mediaAddress')),
+            (changedAddress || (keyCleared && !original)) && !editor.key.trim() && h('p',{className:'drm-warning'},t('replaceKey')),
+            original && (changedAddress || editor.protocol!==original.protocol || editor.auth!==original.auth) && h('p',{className:'drm-warning'},t('routeWarning')),
+            h('div',{className:'drm-row drm-provider-row'},
+              providerInput('model','modelId',group==='mj'?'midjourney-v7':group==='video'?'seedance-2.0-fast / sora-2':'gpt-image-1 / nano-banana-3'),
+              !pinned && !!discovery?.models.length && h('label',null,t('pickModel'),h('select',{
+                value:discovery.models.includes(editor.model) ? editor.model : '',disabled:busy,
+                onChange:event=>editField('model',event.target.value)
+              },h('option',{value:'',disabled:true},t('selectModel')),...discovery.models.map(id=>h('option',{key:id,value:id},id)))),
+              h('button',{type:'button',disabled:busy,onClick:()=>submitProvider('provider-discover')},t('discover'))),
+            pinned ? h('p',{className:'drm-note',role:'status'},t('pinnedModel')+(discovery?' · '+t('found')+' '+discovery.models.length:'')) : discovery ? h('p',{className:'drm-note',role:'status'},
+              [protocolLabel(discovery.resolvedProtocol),t('found')+' '+discovery.models.length,discovery.truncated && t('truncated'),!discovery.models.length && t('manualHint'),discovery.suggestedModel===editor.model && !discovery.model && t('useDetected')].filter(Boolean).join(' · ')) :
+              h('p',{className:'drm-note'},t('discoverHint')+' '+t('manualHint')),
+            h('div',{className:'drm-grid drm-pair'},providerInput('name','name',t('nameHint')),
+              h('details',null,h('summary',null,t(group==='image'?'advanced':'mediaAdvanced')),
+                h('div',{className:'drm-grid drm-pair'},
+                  providerChoice('protocol',[['auto',t('automatic')],...({image:['openai','chat','gemini'],mj:['openai','chat','mjProxy'],video:['videoJson','videos']})[group].map(id=>[id,t(id)])]),
+                  group!=='video' && ['auto','openai'].includes(editor.protocol) && providerChoice('format',[['auto',t('automatic')],['standard',t('standard')],['image',t('imageArray')],['file_list',t('file_list')]]),
+                  providerChoice('auth',[['auto',t('automatic')],['bearer','Bearer'],...(group==='mj'?[['mjSecret','mj-api-secret']]:group==='image'?[['google','x-goog-api-key']]:[])]),
+                  group==='image' && providerChoice('resolution',['auto','1K','2K','4K'].map(value=>[value,value]))),
+                original?.configured && removeControl(group,original.id))),
+            h('p',{className:'drm-note'},t(group==='image'?'autoHint':group+'Hint')),
+            h('div',{className:'drm-row'},
+              (!original || original.id!==base[activeField]) && h('button',{type:'button',className:'drm-accent',disabled:busy,onClick:()=>submitProvider('provider-save',true)},t('saveActive')),
+              h('button',{type:'button',className:original && original.id===base[activeField]?'drm-accent':'',disabled:busy,onClick:()=>submitProvider('provider-save')},t('saveProvider')),
+              h('button',{type:'button',disabled:busy,onClick:()=>switchEditor(null)},t('closeEditor')),
+              original && h('button',{type:'button',className:'drm-danger',disabled:busy||blockedDelete,onClick:()=>setConfirm({action:'delete'})},t('deleteProvider')),
+              blockedDelete && h('span',{className:'drm-note'},t('switchBeforeDelete'))));
+          const providerSection = kind => {
+            const field=kind+'Provider',title=t(kind==='image'?'providers':kind+'Providers');
+            const list=data[kind+'Providers'], item=list.find(p=>p.id===draft[field]);
+            return h('section',{key:kind,className:'drm-provider','data-kind':kind,'aria-label':title},
+              h('h3',null,title),
+              h('div',{className:'drm-row drm-provider-row'},
+                h('label',null,t(kind==='image'?'providerDefault':kind+'DefaultLabel'),h('select',{value:draft[field],disabled:busy||!!editor,onChange:e=>change(field,e.target.value)},
+                  !item && h('option',{value:draft[field],disabled:true},t('missingProvider')),...list.map(p=>h('option',{key:p.id,value:p.id},p.name+' · '+p.model)))),
+                h('button',{type:'button',disabled:busy||!item||!!editor,onClick:()=>switchEditor(providerDraft(item,kind))},t('editProvider')),
+                h('button',{type:'button',className:'drm-accent',disabled:busy||!!editor,onClick:()=>switchEditor(providerDraft(null,kind))},t('addProvider'))),
+              item && h('p',{className:item.configured?'drm-note':'drm-warning'},apiLabel(item)),
+              draft[field]!==base[field] && h('p',{className:'drm-warning'},t('pendingApi')+' · '+t('selectedApi')+' '+(data[kind+'Default']?.name||'—')),
+              editor?.kind===kind && editorForm());
           };
           const textField = (field,label,type='text') => h('label',{key:field},t(label),h('input',{type,value:draft[field],disabled:busy,placeholder:t('defaults'),min:type==='number'?1:undefined,step:type==='number'?1:undefined,onChange:event=>change(field,event.target.value)}));
           const choiceField = (field,label,options) => h('label',{key:field},t(label),h('select',{value:draft[field],disabled:busy,onChange:event=>change(field,event.target.value)},!options.some(([value])=>value===draft[field])&&h('option',{value:draft[field]},draft[field]),...options.map(([value,title])=>h('option',{key:value,value},title))));
           const sizeOptions=[['auto','auto'],['1:1','1:1'],['3:2','3:2'],['4:3','4:3'],['16:9','16:9'],['21:9','21:9'],['2:3','2:3'],['3:4','3:4'],['9:16','9:16'],['9:21','9:21']];
-          const credentialCard = kind => {
-            const value = data.credentials[kind] || {}, result = checks[kind];
-            return h('section',{key:kind,'aria-label':t(kind)+' '+t('credentials')},h('h3',null,t(kind)),
-              h('p',{className:'drm-note'},t(value.configured?'configured':'unconfigured')+' · '+t('source')+': '+(value.source || t('unknown'))),
-              h('label',null,t('newKey'),h('input',{type:'password',autoComplete:'new-password',spellCheck:false,value:keys[kind],disabled:busy,onChange:event=>{setKeys(previous=>({...previous,[kind]:event.target.value}));setMessage('');}})),
-              h('div',{className:'drm-row'},h('button',{type:'button',disabled:busy||!keys[kind].trim(),onClick:()=>credential(kind,'credential')},t('saveKey')),
-                h('button',{type:'button',disabled:busy||!value.configured,onClick:()=>setRemove(kind)},t('removeKey')),
-                h('button',{type:'button',disabled:busy,onClick:()=>work(async()=>{const result=await rpc({action:'check',kind},t);if(!result||typeof result.configured!=='boolean')throw new Error(t('invalid'));setChecks(previous=>({...previous,[kind]:result}));})},t('check'))),
-              remove===kind && h('div',{className:'drm-confirm'},h('p',null,t('removeConfirm')),h('div',{className:'drm-row'},h('button',{disabled:busy,onClick:()=>credential(kind,'credential-remove')},t('confirmRemove')),h('button',{disabled:busy,onClick:()=>setRemove(null)},t('cancel')))),
-              result && h('div',{'role':'status'},h('p',null,t(result.configured?'configured':'unconfigured')+' · '+t('source')+': '+(result.source||t('unknown'))),h('p',null,t(result.reachable===true?'reachable':result.reachable===false?'unreachable':'unchecked')),h('p',{className:'drm-note'},result.message),Array.isArray(result.models)&&h('p',{className:'drm-note'},t('models')+': '+result.models.join(', '))));
-          };
           const statusText = status => status === 'failed' ? t('failedStatus') : (['pending','queued','running','submitted','processing','succeeded','completed','success','cancelled'].includes(status) ? t(status) : status);
           return h('dialog',{ref:dialog,className:'drm','aria-label':t('title'),onKeyDown:event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();request('close');}},onCancel:event=>{event.preventDefault();request('close');},onClose:()=>{if(visible)setOpen(false);}},
-            h('style',null,css),h('header',{onPointerDown:startDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag},h('h2',null,t('title')),h('button',{type:'button',disabled:busy,onClick:()=>request('close'),'aria-label':t('close')},'×')),
-            h('div',{className:'drm-body','aria-busy':busy},h('p',null,t('intro')),h('a',{href:'https://ai.freeflyagain.xyz/modelSquare',target:'_blank',rel:'noopener noreferrer'},t('official')),
-              confirm && h('div',{className:'drm-confirm',role:'alert'},h('p',null,t('discardAsk')),h('div',{className:'drm-row'},h('button',{ref:confirmRef,onClick:()=>setConfirm(null)},t('cancel')),h('button',{onClick:()=>{const action=confirm;setConfirm(null);if(action==='close')finishClose();else load();}},t(confirm==='close'?'discardClose':'discardReload')))),
-              error && h('p',{className:'drm-error',role:'alert'},t('error')+': '+error),message && h('p',{className:'drm-success',role:'status'},message),
-              busy && h('p',{className:'drm-note',role:'status'},t(data?'working':'loading')),
-              data && h(React.Fragment,null,
-                h('section',{'aria-label':t('settings')},h('h3',null,t('settings')),h('div',{className:'drm-grid'},...kinds.map(model),choiceField('imageQuality','quality',[['auto','auto · 自动'],['low','low · 低'],['medium','medium · 中'],['high','high · 高']]),choiceField('imageSize','imageSize',sizeOptions),textField('videoSeconds','seconds','number'),textField('videoSize','videoSize')),
-                  h('p',{className:'drm-warning'},t('untested')),h('p',{className:'drm-note'},t('limits'))),
-                h('h3',null,t('credentials')),h('p',{className:'drm-note'},t('checkHint')),h('div',{className:'drm-grid'},...kinds.map(credentialCard)),
+            h('style',null,css+".drm-launch{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;padding:0;margin:0;border:0;border-radius:7px;line-height:0;vertical-align:middle;overflow:hidden;outline:none;box-shadow:none;background:transparent;color:var(--dsw-alias-label-primary);cursor:pointer}.drm-launch>svg,.drm-launch>img{display:block;flex:none;width:18px;height:18px;max-width:18px;max-height:18px;object-fit:contain}.drm-launch:hover,.drm-launch[aria-expanded=true],.drm-launch[aria-pressed=true]{background:var(--dsw-alias-bg-layer-2)}.drm-launch:focus,.drm-launch:focus:not(:focus-visible){outline:none;box-shadow:none}.drm-launch:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--dsw-alias-brand-primary)}"),h('header',{onPointerDown:startDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag},h('h2',null,t('title')),h('button',{type:'button',disabled:busy,onClick:()=>request('close'),'aria-label':t('close')},'×')),
+            h('style',null,panelCss),
+            h('div',{className:'drm-feedback'},
+              confirm ? h('div',{className:'drm-confirm',role:'alert'},
+                h('p',null,confirm.action === 'delete' ? t(original.sharedKey?'deleteShared':'deleteAsk')+' '+original.name+' · '+t('routeWarning') : t(confirm.action === 'switch'?'discardProviderAsk':'discardAsk')),
+                h('div',{className:'drm-row'},h('button',{type:'button',ref:confirmRef,onClick:()=>setConfirm(null)},t('cancel')),
+                  h('button',{type:'button',className:'drm-danger',onClick:acceptConfirm},t(({switch:'discardProvider',delete:'confirmDelete',close:'discardClose',reload:'discardReload'})[confirm.action])))) :
+              h(React.Fragment,null,
+                error && h('p',{className:'drm-error',role:'alert'},t('error')+': '+error),message && h('p',{className:'drm-success',role:'status'},message),
+                busy && h('p',{className:'drm-note',role:'status'},t(data?'working':'loading'),h('progress',{'aria-label':t(data?'working':'loading')})))),
+            h('div',{className:'drm-body','aria-busy':busy},h('p',null,t('intro')),
+              data && h('fieldset',{className:'drm-controls',disabled:!!confirm||!hasProviders},
+                !hasProviders ? h('p',{className:'drm-warning'},t('legacy')) : h(React.Fragment,null,
+                  h('p',{className:'drm-note'},t('switchHint')),...kinds.map(providerSection)),
+                h('section',{'aria-label':t('settings')},h('h3',null,t('settings')),h('div',{className:'drm-grid'},choiceField('imageQuality','quality',[['auto',t('qualityAuto')],['low',t('qualityLow')],['medium',t('qualityMedium')],['high',t('qualityHigh')]]),choiceField('imageSize','imageSize',sizeOptions),textField('videoSeconds','seconds','number'),textField('videoSize','videoSize')),
+                  h('p',{className:'drm-note'},t('imageHint')+' '+t('limits'))),
+                retained.length>0 && h('details',null,h('summary',null,t('originalKey')),h('p',{className:'drm-note'},t('sharedNote')),
+                  ...retained.map(k=>h('div',{className:'drm-row',key:k},t(k),removeControl(k)))),
                 h('section',{'aria-label':t('jobs')},h('h3',null,t('jobs')),h('p',{className:'drm-note'},t('refreshHint')),
                   !data.jobs.length && h('p',{className:'drm-note'},t('empty')),
                   ...[...data.jobs].sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0)).map(job=>h('article',{className:'drm-job',key:job.requestId},
-                    h('div',{className:'drm-row'},h('strong',null,(kinds.includes(job.kind)?t(job.kind):job.kind)+' · '+job.model),h('span',null,t('status')+': '+statusText(job.status)),h('button',{disabled:busy,onClick:()=>work(async()=>{const updated=await rpc({action:'refresh',requestId:job.requestId},t);if(!updated||updated.requestId!==job.requestId)throw new Error(t('invalid'));setData(previous=>({...previous,jobs:previous.jobs.map(item=>item.requestId===updated.requestId?updated:item)}));setMessage(t('refreshed'));})},t('refresh'))),
+                    h('div',{className:'drm-row'},h('strong',null,[kinds.includes(job.kind)?t(job.kind):job.kind,job.providerName,job.model].filter(Boolean).join(' · ')),h('span',null,t('status')+': '+statusText(job.status)),h('button',{disabled:busy,onClick:()=>work(async()=>{const updated=await rpc({action:'refresh',requestId:job.requestId},t);if(!updated||updated.requestId!==job.requestId)throw new Error(t('invalid'));setData(previous=>({...previous,jobs:previous.jobs.map(item=>item.requestId===updated.requestId?updated:item)}));setMessage(t('refreshed'));})},t('refresh'))),
                     h('p',{className:'drm-note'},t('created')+': '+job.createdAt),h('p',{className:'drm-note'},t('requestId')+': '+job.requestId),job.taskId&&h('p',{className:'drm-note'},t('taskId')+': '+job.taskId),job.error&&h('p',{className:'drm-error'},typeof job.error==='string'?job.error:job.error.message||JSON.stringify(job.error)),
                     h('p',{className:'drm-note'},t('files')),Array.isArray(job.files)&&job.files.length?h('ul',null,...job.files.map((file,index)=>h('li',{key:file.path+index},h('code',null,file.path),' · '+file.bytes+' '+t('bytes')))):h('p',{className:'drm-note'},t('noFiles'))))))),
-            h('footer',null,h('div',null,h('button',{type:'button',disabled:busy,onClick:()=>request('reload')},t('reload')),h('p',{className:'drm-note'},t('reloadHint'))),h('div',{className:'drm-row'},dirty&&h('span',{className:'drm-warning'},t('dirty')),h('button',{type:'button',disabled:busy||!data||!dirtySettings,onClick:save},t('save')))));
+            h('footer',null,h('div',null,h('button',{type:'button',disabled:busy||!!confirm,onClick:()=>request('reload')},t('reload')),h('p',{className:'drm-note'},t('reloadHint'))),h('div',{className:'drm-row'},dirty&&h('span',{className:'drm-warning'},t('dirty')),h('button',{type:'button',disabled:busy||!!confirm||!hasProviders||!dirtySettings||!!dirtyEditor,onClick:save},t('save')))));
         }
         require('@local/drock-media/progress').apply(ctx);
         ctx.slots.inject('sidebar.footer.action',()=>ctx.slots.register({name:'sidebar.footer.action',id:'drock-media-launcher',order:87,locale:ns,label:()=>ctx.locale.bind(ns)('title')},Launcher));
